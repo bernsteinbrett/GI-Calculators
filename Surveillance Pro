@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GI Surveillance Pro</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --accent: #3182ce;
+            --success: #2f855a;
+            --danger: #c53030;
+            --bg: #f8fafc;
+            --border-default: #cbd5e0;
+            --border-filled: #e53e3e; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg);
+            color: #2d3748;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-top: 10px solid var(--primary);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 20px;
+        }
+
+        .colon-icon {
+            width: 80px;
+            height: 80px;
+            fill: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        h1 { color: var(--primary); font-size: 1.8rem; margin: 0; }
+        .subtitle { font-size: 0.9rem; color: #718096; margin-top: 5px; }
+
+        .form-group { margin-bottom: 25px; }
+        label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; color: #4a5568; }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-default);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234a5568%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+
+        .is-filled { border-color: var(--border-filled) !important; box-shadow: 0 0 0 1px var(--border-filled); }
+
+        .special-box { background-color: #f1f5f9; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid var(--accent); }
+        .prep-box { background-color: #fffaf0; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #fbd38d; }
+        .hidden { display: none; }
+
+        button {
+            width: 100%;
+            padding: 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(49, 130, 206, 0.3);
+        }
+
+        /* Result Area */
+        #result-display {
+            display: none;
+            margin-top: 35px;
+            padding: 40px 20px;
+            border: 10px solid var(--success);
+            border-radius: 20px;
+            background: #f0fff4;
+            text-align: center;
+        }
+
+        #interval-output { font-size: 64px; font-weight: 900; color: var(--success); margin: 15px 0; display: block; }
+        .rationale { font-style: italic; color: #4a5568; font-size: 1.1rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <svg class="colon-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M48,32c0-8.8-7.2-16-16-16s-16,7.2-16,16s7.2,16,16,16S48,40.8,48,32z M20,32c0-6.6,5.4-12,12-12s12,5.4,12,12s-5.4,12-12,12 S20,38.6,20,32z"/>
+            <path d="M56,32c0-13.2-10.8-24-24-24S8,18.8,8,32s10.8,24,24,24S56,45.2,56,32z M12,32c0-11,9-20,20-20s20,9,20,20s-9,20-20,20 S12,43,12,32z"/>
+        </svg>
+        <h1>GI Surveillance Pro</h1>
+        <div class="subtitle">2024 ACG/ASGE & 2020 MSTF Logic Engine</div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="form-group">
+        <label>Patient Age</label>
+        <input type="number" id="age" placeholder="Enter age" class="interact">
+    </div>
+
+    <div class="form-group">
+        <label>Primary Indication</label>
+        <select id="indication" class="interact" onchange="toggleIndicationUI()">
+            <option value="">-- Choose Choice --</option>
+            <option value="average">Average Risk Screening</option>
+            <option value="lynch">Genetic Syndrome: Lynch Syndrome</option>
+            <option value="polyposis">Genetic Syndrome: Polyposis (FAP/MAP)</option>
+            <option value="high_risk">High Risk Screening (Family History)</option>
+            <option value="surveillance">Surveillance (History of Polyps)</option>
+            <option value="ibd">IBD Surveillance (UC / Crohn's)</option>
+        </select>
+    </div>
+
+    <!-- Family History Detail -->
+    <div id="hr-section" class="special-box hidden">
+        <label>Specific Family History Qualification</label>
+        <select id="hr_type" class="interact">
+            <option value="">-- Choose Choice --</option>
+            <option value="fdr_lt_60">1st Degree Relative (FDR) diagnosed < 60y OR 2+ FDRs</option>
+            <option value="fdr_ge_60">1st Degree Relative (FDR) diagnosed ≥ 60y</option>
+            <option value="sdr_2">2 or more Second Degree Relatives (SDR) with CRC</option>
+        </select>
+    </div>
+
+    <!-- IBD Detail -->
+    <div id="ibd-section" class="special-box hidden">
+        <label>Co-morbid PSC Status</label>
+        <select id="ibd_psc" class="interact">
+            <option value="no">No PSC</option>
+            <option value="yes">Yes (Annual Surveillance Indicated)</option>
+        </select>
+        <label style="margin-top:15px;">IBD Pathological Findings</label>
+        <select id="ibd_path" class="interact">
+            <option value="none">No Dysplasia / Quiescent Colitis</option>
+            <option value="lgd_res">LGD (Resectable)</option>
+            <option value="lgd_non">LGD (Non-resectable or Invisible Dysplasia)</option>
+            <option value="hgd">High Grade Dysplasia (HGD)</option>
+        </select>
+    </div>
+
+    <!-- 2. Prep Quality (2024 Requirement) -->
+    <div class="prep-box">
+        <label>Boston Bowel Prep Scale (Total Score)</label>
+        <select id="bbps" class="interact">
+            <option value="">-- Choose Choice --</option>
+            <option value="9">9 - Perfect</option>
+            <option value="8">8 - Excellent</option>
+            <option value="7">7 - Good</option>
+            <option value="6">6 - Adequate (Minimum)</option>
+            <option value="5">5 - Inadequate (Total < 6: Repeat < 1y)</option>
+            <option value="0">0-4 - Poor / Unprepared</option>
+        </select>
+        <label style="margin-top:15px;">Segmental Quality Metric (R, T, L all &ge; 2)</label>
+        <select id="seg_qual" class="interact">
+            <option value="">-- Choose Choice --</option>
+            <option value="yes">Yes: Every segment scored &ge; 2</option>
+            <option value="no">No: One or more segments scored < 2</option>
+        </select>
+    </div>
+
+    <!-- 3. Current Findings -->
+    <div class="form-group">
+        <label>Number of Polyps Found</label>
+        <select id="num" class="interact">
+            <option value="0">0 (Negative)</option>
+            <option value="1">1 to 2 Polyps</option>
+            <option value="3">3 to 4 Polyps</option>
+            <option value="5">5 to 10 Polyps</option>
+            <option value="11">> 10 Polyps</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Largest Polyp Size (mm)</label>
+        <select id="size" class="interact">
+            <option value="1">1 - 9 mm</option>
+            <option value="10">10 - 19 mm</option>
+            <option value="20">≥ 20 mm</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Most Advanced Histology</label>
+        <select id="path" class="interact">
+            <option value="">-- Choose Choice --</option>
+            <option value="ta">Tubular Adenoma (TA)</option>
+            <option value="va">Tubulovillous / Villous</option>
+            <option value="hgd">Adenoma with HGD</option>
+            <option value="ssl">Sessile Serrated (SSL)</option>
+            <option value="ssl_d">SSL with Dysplasia</option>
+            <option value="hp">Hyperplastic Polyp (HP)</option>
+            <option value="cancer">Adenocarcinoma</option>
+        </select>
+    </div>
+
+    <button onclick="calculate()">CALCULATE INTERVAL</button>
+
+    <!-- Result Display Box -->
+    <div id="result-display">
+        <div style="text-transform: uppercase; font-weight: 800; letter-spacing: 2px;">Recommended Follow-up</div>
+        <div id="interval-output">--</div>
+        <div id="rationale-text" class="rationale"></div>
+    </div>
+</div>
+
+<script>
+    // Red Outline Logic
+    document.querySelectorAll('.interact').forEach(el => {
+        el.addEventListener('input', function() {
+            if (this.value && this.value !== "") this.classList.add('is-filled');
+            else this.classList.remove('is-filled');
+        });
+    });
+
+    function toggleIndicationUI() {
+        const ind = document.getElementById('indication').value;
+        document.getElementById('ibd-section').className = (ind === 'ibd') ? 'special-box' : 'hidden';
+        document.getElementById('hr-section').className = (ind === 'high_risk') ? 'special-box' : 'hidden';
+    }
+
+    function calculate() {
+        const age = parseInt(document.getElementById('age').value || 0);
+        const bbps = parseInt(document.getElementById('bbps').value);
+        const seg = document.getElementById('seg_qual').value;
+        const ind = document.getElementById('indication').value;
+        const num = parseInt(document.getElementById('num').value);
+        const size = parseInt(document.getElementById('size').value);
+        const path = document.getElementById('path').value;
+
+        let interval = "";
+        let reason = "";
+        let color = "#2f855a";
+
+        // 1. Prep Check (2024 Quality Indicators)
+        if (bbps < 6 || seg === 'no') {
+            interval = "< 1 YEAR";
+            reason = "Bowel preparation is inadequate (Total BBPS < 6 or segment < 2). ACG/ASGE 2024 Standards require repeat < 1 year.";
+            color = "#c53030";
+        } 
+        // 2. Lynch Syndrome Logic (CORRECTED)
+        else if (ind === 'lynch') {
+            interval = "1 - 2 YEARS";
+            reason = "Lynch Syndrome surveillance protocol: Colonoscopy every 1 to 2 years.";
+            color = "#3182ce";
+        }
+        // 3. Polyposis Logic
+        else if (ind === 'polyposis') {
+            interval = "1 YEAR";
+            reason = "Genetic Polyposis Syndrome (FAP/MAP): Annual surveillance required.";
+            color = "#3182ce";
+        }
+        // 4. IBD Logic
+        else if (ind === 'ibd') {
+            const psc = document.getElementById('ibd_psc').value;
+            const ipath = document.getElementById('ibd_path').value;
+            if (psc === 'yes') { interval = "1 YEAR"; reason = "IBD with PSC: Annual surveillance indicated."; }
+            else if (ipath === 'hgd' || ipath === 'lgd_non') { interval = "SURGERY"; reason = "HGD or Non-resectable LGD in IBD requires surgical evaluation."; color = "#c53030"; }
+            else { interval = "1 - 3 YEARS"; reason = "Standard IBD surveillance based on inflammation and extent."; }
+        }
+        // 5. Findings / Screening (MSTF 2020)
+        else {
+            if (path === 'cancer') { interval = "URGENT"; reason = "Malignant polyp. Onc/Surg referral."; color = "#c53030"; }
+            else if (num === 0 || (path === 'hp' && size < 10)) {
+                if (ind === 'high_risk') {
+                    const hr = document.getElementById('hr_type').value;
+                    // FHx Logic: FDR < 60 = 5yr; FDR >= 60 = 10yr
+                    if (hr === 'fdr_lt_60') { interval = "5 YEARS"; reason = "High-Risk Family History (FDR < 60y or 2 FDRs)."; }
+                    else { interval = "10 YEARS"; reason = "Increased Risk FHx (FDR ≥ 60y or 2 SDRs). Initial screen at age 40, interval 10y."; }
+                } else { interval = "10 YEARS"; reason = "Average risk / Negative exam."; }
+            } else if (num >= 5 || size >= 10 || ['va', 'hgd', 'ssl_d'].includes(path)) {
+                interval = "3 YEARS"; reason = "Advanced Neoplasia finding.";
+            } else if (num >= 3) { interval = "3 - 5 YEARS"; reason = "3-4 small tubular adenomas."; }
+            else {
+                if (path === 'ta') { interval = "7 - 10 YEARS"; reason = "1-2 small Tubular Adenomas (2020 Update)."; }
+                else if (path === 'ssl') { interval = "5 - 10 YEARS"; reason = "1-2 small Sessile Serrated Lesions."; }
+            }
+        }
+
+        const outBox = document.getElementById('result-display');
+        const outInt = document.getElementById('interval-output');
+        outBox.style.display = 'block';
+        outBox.style.borderColor = color;
+        outInt.style.color = color;
+        outInt.innerText = interval;
+        document.getElementById('rationale-text').innerHTML = reason + (age >= 75 ? "<br><b>NB:</b> Discussion on stopping surveillance is recommended at age 75-85." : "");
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
